@@ -39,6 +39,27 @@ import { MarqueeText } from './MarqueeText';
 
 type ExpandedPanel = 'cover' | 'lyrics' | 'upnext';
 
+interface RaizelNativeBridgeAPI {
+  isNativeApp?: () => boolean;
+  getAppVersion?: () => string;
+  updatePlayback?: (
+    title: string,
+    artist: string,
+    artworkUrl: string,
+    isPlaying: boolean,
+    durationSec: number,
+    positionSec: number
+  ) => void;
+  stopPlayback?: () => void;
+}
+
+declare global {
+  interface Window {
+    RaizelNative?: RaizelNativeBridgeAPI;
+    __raizelNativeAction?: (action: string) => void;
+  }
+}
+
 interface LyricWord {
   time: number;
   text: string;
@@ -929,6 +950,78 @@ export function Player() {
 
     updateMediaSessionPosition();
   }, [currentTrack, playContext, radioSeed, isPlaying, setPlaying, setProgress, playNext, playPrev, updateMediaSessionPosition, setClockAnchor]);
+
+  // Native Android APK bridge (Foreground MediaService + WakeLock + Notification controls)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.RaizelNative?.isNativeApp?.()) return;
+
+    window.__raizelNativeAction = (action: string) => {
+      if (action === 'play') {
+        userPausedRef.current = false;
+        setPlaybackNotice(null);
+        setPlaying(true);
+        try {
+          playerRef.current?.playVideo();
+        } catch {
+          // ignore
+        }
+      } else if (action === 'pause') {
+        userPausedRef.current = true;
+        setClockAnchor(getSmoothMediaTime(), false, false);
+        setPlaying(false);
+        try {
+          playerRef.current?.pauseVideo();
+        } catch {
+          // ignore
+        }
+      } else if (action === 'next') {
+        userPausedRef.current = false;
+        void playNext();
+      } else if (action === 'prev') {
+        userPausedRef.current = false;
+        playPrev();
+      } else if (action === 'stop') {
+        userPausedRef.current = true;
+        setPlaying(false);
+        try {
+          playerRef.current?.pauseVideo();
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    return () => {
+      delete window.__raizelNativeAction;
+    };
+  }, [setPlaying, playNext, playPrev, setClockAnchor, getSmoothMediaTime]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.RaizelNative?.updatePlayback) return;
+
+    const pushState = () => {
+      const state = usePlayerStore.getState();
+      if (!state.currentTrack) {
+        window.RaizelNative?.stopPlayback?.();
+        return;
+      }
+      const rawThumb = state.currentTrack.thumbnails?.[state.currentTrack.thumbnails.length - 1]?.url;
+      window.RaizelNative?.updatePlayback?.(
+        state.currentTrack.name,
+        getArtistNames(state.currentTrack),
+        getHighResImage(rawThumb, 512),
+        state.isPlaying,
+        state.duration || 0,
+        state.progress || 0
+      );
+    };
+
+    pushState();
+    if (!isPlaying) return;
+
+    const syncInterval = setInterval(pushState, 2000);
+    return () => clearInterval(syncInterval);
+  }, [currentTrack, isPlaying, duration]);
 
   // Visibility & pagehide lifecycle: persist exact progress + sync UI when returning to tab
   useEffect(() => {
