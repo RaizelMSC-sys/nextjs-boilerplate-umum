@@ -8,7 +8,7 @@ import { usePWAInstall } from '@/hooks/usePWAInstall';
 
 export default function DeveloperPage() {
   const router = useRouter();
-  const { isInstallable, installPWA } = usePWAInstall();
+  const { isInstalled, installPWA } = usePWAInstall();
 
   return (
     <main className="min-h-screen pb-24">
@@ -39,7 +39,7 @@ export default function DeveloperPage() {
                 sizes="192px"
                 className="object-cover"
               />
-            </div>`
+            </div>
           </div>
 
           <div className="flex items-center justify-center gap-2 mb-2">
@@ -75,14 +75,19 @@ export default function DeveloperPage() {
             </div>
           </a>
 
-          {/* Download APK / Install PWA */}
-          <button 
-            onClick={installPWA}
-            className="w-full max-w-sm flex items-center justify-center gap-3 bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium py-4 px-6 rounded-2xl transition-colors border border-white/5"
-          >
-            <Download className="w-5 h-5" />
-            <span>Download APK</span>
-          </button>
+          {/* Install PWA */}
+          <div className="w-full max-w-sm space-y-2">
+            <button
+              onClick={installPWA}
+              className="w-full flex items-center justify-center gap-3 bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium py-4 px-6 rounded-2xl transition-colors border border-white/5"
+            >
+              <Download className="w-5 h-5" />
+              <span>{isInstalled ? 'Aplikasi Sudah Terinstal' : 'Install Aplikasi (PWA)'}</span>
+            </button>
+            <p className="text-[11px] text-white/40 px-2 leading-relaxed">
+              Install ke layar utama untuk kontrol layar kunci &amp; pemutaran latar belakang yang lebih stabil saat layar HP mati atau pindah aplikasi.
+            </p>
+          </div>
         </motion.div>
       </div>
 

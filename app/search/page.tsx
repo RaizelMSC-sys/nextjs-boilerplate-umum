@@ -26,8 +26,8 @@ export default function Search() {
       if (query.trim()) {
         try {
           const res = await fetch(`/api/suggest?q=${encodeURIComponent(query)}`);
-          const data = await res.json();
-          setSuggestions(data);
+          const data = res.ok ? await res.json() : [];
+          setSuggestions(Array.isArray(data) ? data : []);
         } catch (error) {
           console.error('Error fetching suggestions:', error);
           setSuggestions([]);
@@ -47,8 +47,8 @@ export default function Search() {
     setIsFocused(false);
     try {
       const res = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`);
-      const data = await res.json();
-      setResults(data);
+      const data = res.ok ? await res.json() : [];
+      setResults(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error(error);
     } finally {

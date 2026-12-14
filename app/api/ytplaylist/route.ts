@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
-import YTMusic from 'ytmusic-api';
-
-const ytmusic = new YTMusic();
+import { getYTMusic } from '@/lib/ytmusicClient';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -12,14 +10,13 @@ export async function GET(request: Request) {
   }
 
   try {
-    await ytmusic.initialize();
+    const ytmusic = await getYTMusic();
     try {
       const playlist = await ytmusic.getPlaylist(id);
       return NextResponse.json(playlist);
     } catch (e) {
       console.log('getPlaylist failed, trying getAlbum', e);
       const album = await ytmusic.getAlbum(id);
-      // Map album to playlist format
       return NextResponse.json({
         playlistId: album.albumId,
         name: album.name,
@@ -31,7 +28,7 @@ export async function GET(request: Request) {
           artist: song.artist,
           duration: song.duration,
           thumbnails: song.thumbnails,
-        }))
+        })),
       });
     }
   } catch (error) {

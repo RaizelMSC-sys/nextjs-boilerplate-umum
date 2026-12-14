@@ -39,8 +39,8 @@ export default function Home() {
         const results = await Promise.all(
           queries.map(async ({ title, q }) => {
             const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-            const data = await res.json();
-            return { title, tracks: data.slice(0, 10) };
+            const data = res.ok ? await res.json() : [];
+            return { title, tracks: Array.isArray(data) ? data.slice(0, 10) : [] };
           })
         );
         setFilterData(results);
@@ -76,15 +76,15 @@ export default function Home() {
         const results = await Promise.all(
           queries.map(async ({ key, title, q }) => {
             const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-            const data = await res.json();
-            return { key, title, data };
+            const data = res.ok ? await res.json() : [];
+            return { key, title, data: Array.isArray(data) ? data : [] };
           })
         );
 
         const cats: { title: string; tracks: Track[] }[] = [];
 
         results.forEach(({ key, title, data }) => {
-          if (!data) return;
+          if (!Array.isArray(data) || data.length === 0) return;
           if (key === 'hero') setHeroTracks(data.slice(0, 3));
           else if (key === 'speedDial') setSpeedDialTracks(data.slice(0, 45));
           else if (key === 'quickPicks') setQuickPicksTracks(data.slice(0, 20));

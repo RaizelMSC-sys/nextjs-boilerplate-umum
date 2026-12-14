@@ -1,24 +1,33 @@
 {
-  "name": "Music App",
-  "short_name": "Music",
-  "description": "Platform streaming musik modern",
+  "name": "Music App By Raizel",
+  "short_name": "Raizel Music",
+  "description": "Platform streaming musik modern dengan radio se-genre dan kontrol layar kunci",
   "start_url": "/",
   "id": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0A0A0A",
   "theme_color": "#0A0A0A",
+  "categories": ["music", "entertainment"],
   "icons": [
     {
-      "src": "https://f.top4top.io/p_3733w0g4e0.jpg",
+      "src": "/api/icon",
       "sizes": "192x192",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "https://f.top4top.io/p_3733w0g4e0.jpg",
+      "src": "/api/icon",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/api/icon",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }

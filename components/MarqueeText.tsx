@@ -33,12 +33,12 @@ export function MarqueeText({ text, className = '' }: MarqueeTextProps) {
 
   return (
     <div ref={containerRef} className={`overflow-hidden whitespace-nowrap ${className}`}>
-      <div className={`${isOverflowing ? 'animate-marquee flex min-w-full' : 'inline-block w-full'}`}>
-        <span ref={textRef} className="shrink-0 inline-flex items-center gap-1">
+      <div className={`${isOverflowing ? 'animate-marquee flex w-max' : 'inline-block w-full'}`}>
+        <span ref={textRef} className={`shrink-0 inline-flex items-center gap-1 ${isOverflowing ? 'pr-10' : ''}`}>
           {text}
         </span>
         {isOverflowing && (
-          <span className="shrink-0 pl-8 inline-flex items-center gap-1">
+          <span className="shrink-0 pr-10 inline-flex items-center gap-1" aria-hidden="true">
             {text}
           </span>
         )}
