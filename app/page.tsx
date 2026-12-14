@@ -113,8 +113,8 @@ export default function Home() {
             <History className="w-6 h-6" />
           </Link>
           <Cast className="w-6 h-6" />
-          <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center relative">
-            <Image src="https://f.top4top.io/p_3733w0g4e0.jpg" alt="Developer Profile" fill sizes="32px" className="object-cover" />
+          <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center relative border border-white/15">
+            <Image src="/icons/icon-192.png" alt="Profile" fill sizes="32px" className="object-cover" />
           </div>
         </div>
       </div>

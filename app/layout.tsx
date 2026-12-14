@@ -16,8 +16,8 @@ export const metadata: Metadata = {
     title: 'Raizel Music',
   },
   icons: {
-    icon: '/api/icon',
-    apple: '/api/icon',
+    icon: '/icons/icon-192.png',
+    apple: '/icons/icon-512.png',
   },
 };
 
